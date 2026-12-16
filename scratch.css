@@ -1,0 +1,8 @@
+body{margin:0;background-color:#e8f1ea;color:#1d2b22;font-family:Verdana,Geneva,sans-serif;line-height:1.6}
+h1,h2{font-family:"Trebuchet MS",Arial,sans-serif;color:#14482a}
+a{color:#0b5d8a}
+#top,#story,#training{max-width:860px;margin:20px auto;padding:20px 24px;background-color:#fff;border-radius:10px}
+#top{border-top:8px solid #c4553d}
+img{max-width:100%;height:auto}
+.video{width:100%;aspect-ratio:16/9;border:0}
+.viz{width:100%;height:600px;border:0}

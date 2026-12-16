@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Pace Calculator</title>
+<style>
+body{margin:0;padding:24px;background:#14482a;color:#1d2b22;font-family:Verdana,sans-serif}
+main{max-width:520px;margin:auto;background:#fff;padding:24px;border-radius:10px}
+label{display:block;margin-top:12px}
+input,select,button{font:inherit;padding:8px;box-sizing:border-box}
+select{width:100%}
+.time input{width:30%}
+button{margin-top:16px;background:#c4553d;color:#fff;border:0;border-radius:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #ccd;padding:6px;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<a href="scratch.html">Back to cross country</a>
+<h1>Race pace calculator</h1>
+<label for="dist">Distance</label>
+<select id="dist"><option value="3.10686">5K</option><option value="4.97097">8K</option><option value="6.21371">10K</option><option value="13.1094">Half marathon</option><option value="26.2188">Marathon</option></select>
+<label>Goal time (hours, minutes, seconds)</label>
+<div class="time"><input id="h" type="number" min="0" value="0" aria-label="Hours"> <input id="m" type="number" min="0" value="20" aria-label="Minutes"> <input id="s" type="number" min="0" value="0" aria-label="Seconds"></div>
+<label for="plan">Race strategy</label>
+<select id="plan"><option value="0">Even pace</option><option value="0.03">Negative split (finish faster)</option><option value="-0.03">Fast start (ease off later)</option></select>
+<button id="go">Show my splits</button>
+<p id="out" aria-live="polite"></p>
+<table id="splits"></table>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function fmt(t){t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=String(t%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+s:m+":"+s;}
+function calc(){
+  const d=+$("dist").value, total=$("h").value*3600+$("m").value*60+ +$("s").value, tilt=+$("plan").value;
+  if(!(total>0)){$("out").textContent="Enter a goal time above zero.";$("splits").innerHTML="";return;}
+  const parts=[];
+  for(let start=0;start<d;start++){
+    const len=Math.min(1,d-start);
+    parts.push({end:start+len,len,w:len*(1+tilt*(1-2*(start+len/2)/d))});
+  }
+  const sum=parts.reduce((a,p)=>a+p.w,0);
+  let clock=0,rows="<tr><th>Mile</th><th>Split</th><th>Clock</th></tr>";
+  for(const p of parts){
+    const split=total*p.w/sum;clock+=split;
+    rows+=`<tr><td>${+p.end.toFixed(2)}</td><td>${fmt(split)}</td><td>${fmt(clock)}</td></tr>`;
+  }
+  $("out").textContent=`Average pace: ${fmt(total/d)} per mile, ${fmt(total/(d*1.609344))} per km`;
+  $("splits").innerHTML=rows;
+}
+$("go").onclick=calc;calc();
+</script>
+</body>
+</html>
